@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการนักศึกษา</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto py-6 text-center">
+            <h1 class="text-3xl font-bold">🎓 ระบบจัดการนักศึกษา</h1>
+            <p class="text-blue-100 mt-2">Student Management System</p>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto p-6">
+
+        <!-- ฟอร์มเพิ่มข้อมูล -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-5">เพิ่มข้อมูลนักศึกษา</h2>
+
+            <div class="grid md:grid-cols-2 gap-4">
+
+                <input
+                    id="studentId"
+                    type="text"
+                    placeholder="รหัสนักศึกษา"
+                    class="border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                <input
+                    id="studentName"
+                    type="text"
+                    placeholder="ชื่อนักศึกษา"
+                    class="border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                <input
+                    id="studentMajor"
+                    type="text"
+                    placeholder="สาขาวิชา"
+                    class="border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                <select
+                    id="studentYear"
+                    class="border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                    <option value="">เลือกชั้นปี</option>
+                    <option>ปี 1</option>
+                    <option>ปี 2</option>
+                    <option>ปี 3</option>
+                    <option>ปี 4</option>
+
+                </select>
+
+            </div>
+
+            <button
+                onclick="addStudent()"
+                class="mt-5 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition">
+                ➕ เพิ่มข้อมูล
+            </button>
+
+        </div>
+
+        <!-- ค้นหา -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4">ค้นหานักศึกษา</h2>
+
+            <input
+                id="searchInput"
+                onkeyup="searchStudent()"
+                type="text"
+                placeholder="ค้นหาจากรหัสหรือชื่อ"
+                class="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <!-- ตาราง -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+
+            <h2 class="text-2xl font-semibold mb-4">รายชื่อนักศึกษา</h2>
+
+            <div class="overflow-x-auto">
+
+                <table class="min-w-full border border-gray-300">
+
+                    <thead class="bg-blue-600 text-white">
+
+                        <tr>
+                            <th class="p-3 border">รหัส</th>
+                            <th class="p-3 border">ชื่อ</th>
+                            <th class="p-3 border">สาขา</th>
+                            <th class="p-3 border">ชั้นปี</th>
+                            <th class="p-3 border">จัดการ</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody
+                        id="studentTable"
+                        class="text-center divide-y divide-gray-200">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-gray-500">
+        © 2026 Student Management System
+    </footer>
+
+<script>
+
+let students=[];
+
+function addStudent(){
+
+    let id=document.getElementById("studentId").value.trim();
+    let name=document.getElementById("studentName").value.trim();
+    let major=document.getElementById("studentMajor").value.trim();
+    let year=document.getElementById("studentYear").value;
+
+    if(id==="" || name==="" || major==="" || year===""){
+        alert("กรุณากรอกข้อมูลให้ครบ");
+        return;
+    }
+
+    students.push({
+        id,
+        name,
+        major,
+        year
+    });
+
+    document.getElementById("studentId").value="";
+    document.getElementById("studentName").value="";
+    document.getElementById("studentMajor").value="";
+    document.getElementById("studentYear").value="";
+
+    showStudents();
+}
+
+function showStudents(){
+
+    const table=document.getElementById("studentTable");
+
+    table.innerHTML="";
+
+    students.forEach((s,index)=>{
+
+        table.innerHTML+=`
+        <tr class="hover:bg-gray-100">
+
+            <td class="p-3">${s.id}</td>
+
+            <td class="p-3">${s.name}</td>
+
+            <td class="p-3">${s.major}</td>
+
+            <td class="p-3">${s.year}</td>
+
+            <td class="p-3">
+
+                <button
+                    onclick="deleteStudent(${index})"
+                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                    ลบ
+                </button>
+
+            </td>
+
+        </tr>
+        `;
+
+    });
+
+}
+
+function deleteStudent(index){
+
+    if(confirm("ต้องการลบข้อมูลใช่หรือไม่?")){
+
+        students.splice(index,1);
+
+        showStudents();
+
+    }
+
+}
+
+function searchStudent(){
+
+    const keyword=document.getElementById("searchInput").value.toLowerCase();
+
+    const table=document.getElementById("studentTable");
+
+    table.innerHTML="";
+
+    students
+    .filter(s =>
+        s.id.toLowerCase().includes(keyword) ||
+        s.name.toLowerCase().includes(keyword)
+    )
+    .forEach((s,index)=>{
+
+        table.innerHTML+=`
+        <tr class="hover:bg-gray-100">
+
+            <td class="p-3">${s.id}</td>
+
+            <td class="p-3">${s.name}</td>
+
+            <td class="p-3">${s.major}</td>
+
+            <td class="p-3">${s.year}</td>
+
+            <td class="p-3">
+
+                <button
+                    onclick="deleteStudent(${index})"
+                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                    ลบ
+                </button>
+
+            </td>
+
+        </tr>
+        `;
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
